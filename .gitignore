@@ -1,0 +1,7 @@
+build/
+sdkconfig
+sdkconfig.old
+managed_components/
+components/micro_ros_espidf_component/
+*.pyc
+__pycache__/
