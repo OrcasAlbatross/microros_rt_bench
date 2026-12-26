@@ -1,0 +1,156 @@
+menu "micro-ROS RT Benchmark Config"
+
+    choice BENCH_TRANSPORT
+        prompt "Select micro-ROS Transport"
+        default BENCH_TRANSPORT_WIFI
+        help
+            Select which physical transport micro-ROS uses.
+
+        config BENCH_TRANSPORT_ETH
+            bool "Ethernet UDP (W5500 SPI)"
+
+        config BENCH_TRANSPORT_WIFI
+            bool "Wi-Fi UDP (2.4 GHz STA)"
+
+        config BENCH_TRANSPORT_UART
+            bool "UART1 Serial (GPIO17 TX / GPIO18 RX)"
+    endchoice
+
+    config BENCH_AGENT_IP
+        string "micro-ROS Agent IPv4 (Raspberry Pi 5)"
+        depends on BENCH_TRANSPORT_ETH || BENCH_TRANSPORT_WIFI
+        default "192.168.50.1" if BENCH_TRANSPORT_ETH
+        default "192.168.137.81" if BENCH_TRANSPORT_WIFI
+
+    config BENCH_AGENT_PORT
+        int "micro-ROS Agent UDP Port"
+        depends on BENCH_TRANSPORT_ETH || BENCH_TRANSPORT_WIFI
+        default 8888
+
+    menu "Ethernet (W5500) Settings"
+        depends on BENCH_TRANSPORT_ETH
+
+        config BENCH_ETH_IP
+            string "ESP32 Static IPv4"
+            default "192.168.50.2"
+
+        config BENCH_ETH_NETMASK
+            string "ESP32 Netmask"
+            default "255.255.255.0"
+
+        config BENCH_ETH_GATEWAY
+            string "ESP32 Gateway"
+            default "192.168.50.1"
+
+        config BENCH_ETH_SPI_MHZ
+            int "W5500 SPI Clock (MHz)"
+            range 10 40
+            default 20
+    endmenu
+
+    menu "Wi-Fi Settings"
+        depends on BENCH_TRANSPORT_WIFI
+
+        config BENCH_WIFI_SSID
+            string "Wi-Fi 2.4 GHz SSID"
+            default "YOUR_WIFI_SSID"
+
+        config BENCH_WIFI_PASSWORD
+            string "Wi-Fi Password"
+            default "YOUR_WIFI_PASSWORD"
+
+        config BENCH_WIFI_DISABLE_PS
+            bool "Disable Wi-Fi Power Save (WIFI_PS_NONE)"
+            default y
+            help
+                Disables 802.11 modem sleep to eliminate 50-150ms latency spikes.
+    endmenu
+
+    menu "UART1 Settings"
+        depends on BENCH_TRANSPORT_UART
+
+        config BENCH_UART_TX_GPIO
+            int "UART1 TX GPIO (connect to Pi 5 RX / Pin 10)"
+            default 17
+
+        config BENCH_UART_RX_GPIO
+            int "UART1 RX GPIO (connect to Pi 5 TX / Pin 8)"
+            default 18
+
+        config BENCH_UART_BAUD
+            int "UART1 Baud Rate (e.g. 115200 or 921600)"
+            range 9600 4000000
+            default 115200
+    endmenu
+
+    menu "Experiment Parameters"
+        config BENCH_QOS_RELIABLE
+            bool "Use RELIABLE QoS (default off = BEST_EFFORT)"
+            default n
+
+        config BENCH_PAYLOAD_BYTES
+            int "Payload Size (bytes, min 12, max 512)"
+            range 12 512
+            default 32
+
+        config BENCH_RATE_HZ
+            int "Publish Rate (Hz)"
+            range 1 1000
+            default 50
+
+        config BENCH_WARMUP_SAMPLES
+            int "Warmup Samples (excluded from stats)"
+            range 0 500
+            default 50
+
+        config BENCH_MEASURED_SAMPLES
+            int "Measured Samples"
+            range 10 5000
+            default 500
+
+        config BENCH_TASK_CORE
+            int "FreeRTOS Core for bench_task (0 or 1)"
+            range 0 1
+            default 1
+
+        config BENCH_TASK_PRIORITY
+            int "FreeRTOS Priority for bench_task"
+            range 1 20
+            default 5
+
+        config BENCH_PRINT_CSV
+            bool "Print full CSV (CSV_START...CSV_END) after run"
+            default y
+    endmenu
+
+    menu "Background CPU Stress Task (Exp 3)"
+        config BENCH_LOAD_ENABLE
+            bool "Enable competing FreeRTOS CPU load task"
+            default n
+
+        config BENCH_LOAD_CORE
+            int "CPU Load Task Core (0 or 1)"
+            depends on BENCH_LOAD_ENABLE
+            range 0 1
+            default 1
+
+        config BENCH_LOAD_PRIORITY
+            int "CPU Load Task Priority"
+            depends on BENCH_LOAD_ENABLE
+            range 1 20
+            default 6
+
+        config BENCH_LOAD_BUSY_US
+            int "Busy-spin duration per cycle (us)"
+            depends on BENCH_LOAD_ENABLE
+            range 100 10000
+            default 2000
+
+        config BENCH_LOAD_SLEEP_MS
+            int "Sleep between load bursts (ms)"
+            depends on BENCH_LOAD_ENABLE
+            range 1 100
+            default 5
+    endmenu
+
+endmenu

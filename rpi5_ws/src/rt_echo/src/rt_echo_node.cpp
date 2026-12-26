@@ -20,7 +20,8 @@ public:
 
     // Configure DDS QoS to match the micro-ROS client on ESP32-S3.
     // KeepLast(1) keeps only the newest message in the DDS history queue (lowest latency).
-    auto qos = rclcpp::QoS(rclcpp::KeepLast(1));
+    // 10 to avoid losing acks in quick bursts
+    auto qos = rclcpp::QoS(rclcpp::KeepLast(10));
     if (reliable) {
       qos.reliable();
       RCLCPP_INFO(this->get_logger(), "QoS: RELIABLE");
