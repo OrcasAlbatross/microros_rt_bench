@@ -1,6 +1,6 @@
 # Experiment Table
 
-All runs use **50 warm-up samples** (excluded from metrics) followed by **2,000 measured samples**, with `esp_timer_get_time()` microsecond RTT timestamping on the ESP32-S3 (`ESP32-S3-POE-ETH-CA`, 240 MHz, FreeRTOS `1000 Hz` tick).
+All runs use **50 warm-up samples** (excluded from metrics) followed by **2,000 measured samples**, with `esp_timer_get_time()` microsecond RTT timestamping on the ESP32-S3 (`ESP32-S3-POE-ETH`, 240 MHz, FreeRTOS `1000 Hz` tick).
 
 | Experiment | Transport Protocol | Transport Settings | QoS | Payload (B) | Rate (Hz) | ESP32 Core / Prio / Load | Pi 5 Kernel / Scheduler / Load |
 | :--- | :--- | :--- | :--- | :---: | :---: | :--- | :--- |
