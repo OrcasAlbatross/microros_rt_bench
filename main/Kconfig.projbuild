@@ -1,5 +1,10 @@
+# ============================================================================
+# ESP-IDF menuconfig Schema for micro-ROS RT Benchmark [CUSTOM]
+# Generates CONFIG_BENCH_* preprocessor symbols in build/config/sdkconfig.h
+# ============================================================================
 menu "micro-ROS RT Benchmark Config"
 
+    # Mutually exclusive physical transport selection
     choice BENCH_TRANSPORT
         prompt "Select micro-ROS Transport"
         default BENCH_TRANSPORT_WIFI
@@ -16,6 +21,7 @@ menu "micro-ROS RT Benchmark Config"
             bool "UART1 Serial (GPIO17 TX / GPIO18 RX)"
     endchoice
 
+    # Network Agent endpoint (hidden when UART serial transport is active)
     config BENCH_AGENT_IP
         string "micro-ROS Agent IPv4 (Raspberry Pi 5)"
         depends on BENCH_TRANSPORT_ETH || BENCH_TRANSPORT_WIFI
@@ -27,6 +33,7 @@ menu "micro-ROS RT Benchmark Config"
         depends on BENCH_TRANSPORT_ETH || BENCH_TRANSPORT_WIFI
         default 8888
 
+    # W5500 SPI Ethernet static IP & SPI clock settings
     menu "Ethernet (W5500) Settings"
         depends on BENCH_TRANSPORT_ETH
 
@@ -48,6 +55,7 @@ menu "micro-ROS RT Benchmark Config"
             default 20
     endmenu
 
+    # Wi-Fi 2.4 GHz credentials (saved in git-ignored sdkconfig) & power-save toggle
     menu "Wi-Fi Settings"
         depends on BENCH_TRANSPORT_WIFI
 
@@ -66,6 +74,7 @@ menu "micro-ROS RT Benchmark Config"
                 Disables 802.11 modem sleep to eliminate 50-150ms latency spikes.
     endmenu
 
+    # UART1 GPIO pin mapping & baud rate (Exp 1 & Exp 2B/2C)
     menu "UART1 Settings"
         depends on BENCH_TRANSPORT_UART
 
@@ -83,6 +92,7 @@ menu "micro-ROS RT Benchmark Config"
             default 115200
     endmenu
 
+    # QoS, payload, publish rate, sample counts, RTOS placement & CSV output
     menu "Experiment Parameters"
         config BENCH_QOS_RELIABLE
             bool "Use RELIABLE QoS (default off = BEST_EFFORT)"
@@ -123,6 +133,7 @@ menu "micro-ROS RT Benchmark Config"
             default y
     endmenu
 
+    # Competing FreeRTOS busy-wait task for priority preemption tests (Exp 3B)
     menu "Background CPU Stress Task (Exp 3)"
         config BENCH_LOAD_ENABLE
             bool "Enable competing FreeRTOS CPU load task"

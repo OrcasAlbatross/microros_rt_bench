@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
+# ============================================================================
+# Statistical Aggregation & Figure Generator [CUSTOM]
+# Reads all CSV runs in results/, computes loss/percentiles/IQR/StdDev/IPDV,
+# exports analysis/summary_table.{csv,md}, and renders 6 300-DPI figures.
+# ============================================================================
 import os
 import glob
 import numpy as np
 import pandas as pd
 import matplotlib
-matplotlib.use("Agg")
+matplotlib.use("Agg")  # Headless backend so plotting works inside WSL2 without X11
 import matplotlib.pyplot as plt
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results")
 PLOTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "plots")
 OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 
+# Global publication-style matplotlib defaults
 plt.rcParams.update({
     "figure.dpi": 150,
     "savefig.dpi": 300,
@@ -21,6 +27,7 @@ plt.rcParams.update({
     "axes.spines.right": False,
 })
 
+# Loads a CSV run, converts valid RTTs from microseconds to ms, and computes IPDV
 def load_csv(filename):
     path = os.path.join(RESULTS_DIR, filename)
     if not os.path.exists(path):
@@ -28,7 +35,7 @@ def load_csv(filename):
         return None
     df = pd.read_csv(path)
     total = len(df)
-    valid_df = df[df["rtt_us"] >= 0].copy()
+    valid_df = df[df["rtt_us"] >= 0].copy() # Exclude -1 (lost/timed-out packets)
     valid_ms = valid_df["rtt_us"].to_numpy(dtype=float) / 1000.0
 
     # Consecutive-packet IPDV (RFC 3393 jitter): |RTT[i] - RTT[i-1]| where seq is consecutive
@@ -49,6 +56,7 @@ def load_csv(filename):
         "ipdv_ms": ipdv_ms,
     }
 
+# Computes summary row for summary_table.csv / summary_table.md
 def compute_stats(label, data):
     ms = data["ms"]
     if len(ms) == 0:
@@ -70,11 +78,13 @@ def compute_stats(label, data):
         "IPDV Mean (ms)": round(float(np.mean(data["ipdv_ms"])), 3) if len(data["ipdv_ms"]) > 0 else 0.0,
     }
 
+# Plots an Empirical Cumulative Distribution Function step curve
 def plot_ecdf(ax, vals, label, color=None, linestyle="-"):
     s = np.sort(vals)
     y = np.arange(1, len(s) + 1) / len(s)
     ax.step(s, y, where="post", label=label, color=color, linestyle=linestyle, linewidth=1.8)
 
+# Figure 1: Baseline comparison across UART1 (115.2k, 921.6k), Ethernet W5500, and Wi-Fi
 def fig1_transports():
     items = [
         ("UART1\n115.2k", "exp1_uart_115200.csv", "#7f8c8d"),
@@ -118,6 +128,7 @@ def fig1_transports():
     fig.savefig(os.path.join(PLOTS_DIR, "fig1_exp1_transports.png"))
     plt.close(fig)
 
+# Figure 2: BEST_EFFORT vs RELIABLE QoS across wired Ethernet and wireless Wi-Fi
 def fig2_qos():
     items = [
         ("ETH\nBEST_EFFORT", "exp1_eth_20mhz.csv", "#27ae60"),
@@ -160,6 +171,7 @@ def fig2_qos():
     fig.savefig(os.path.join(PLOTS_DIR, "fig2_exp2a_qos.png"))
     plt.close(fig)
 
+# Figure 3: Payload size scaling (16 B - 512 B) showing the UART vs Ethernet crossover
 def fig3_payload():
     series = {
         "UART1 (921.6k)": ("#2980b9", [
@@ -206,6 +218,7 @@ def fig3_payload():
     fig.savefig(os.path.join(PLOTS_DIR, "fig3_exp2b_payload.png"))
     plt.close(fig)
 
+# Figure 4: Publish rate sweep (50 Hz - 500 Hz) showing Ethernet 500 Hz bufferbloat & loss
 def fig4_rate():
     series = {
         "UART1 (921.6k)": ("#2980b9", [
@@ -256,6 +269,7 @@ def fig4_rate():
     fig.savefig(os.path.join(PLOTS_DIR, "fig4_exp2c_rate.png"))
     plt.close(fig)
 
+# Figure 5: Exp 3A (Wi-Fi power save) + Exp 3B/3C (ESP32 FreeRTOS core/prio & SPI speed)
 def fig5_exp3_tuning():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8))
 
@@ -295,10 +309,11 @@ def fig5_exp3_tuning():
     fig.savefig(os.path.join(PLOTS_DIR, "fig5_exp3_rtos_wifi.png"))
     plt.close(fig)
 
+# Figure 6: Exp 4A (cyclictest kernel wakeup) + Exp 4B (Pi 5 scheduling under stress-ng)
 def fig6_exp4_preempt_rt():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
 
-    # Left: cyclictest Avg & Max per core under stress-ng
+    # Left: hardcoded cyclictest measurements recorded under identical stress-ng load
     cores = np.arange(4)
     std_avg = [12, 23, 23, 28]
     std_max = [602, 901, 220, 1016]
@@ -365,6 +380,7 @@ def fig6_exp4_preempt_rt():
     fig.savefig(os.path.join(PLOTS_DIR, "fig6_exp4_preempt_rt.png"))
     plt.close(fig)
 
+# Exports full summary statistics across all results/*.csv files
 def export_summary_table():
     rows = []
     for path in sorted(glob.glob(os.path.join(RESULTS_DIR, "*.csv"))):
@@ -406,4 +422,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
