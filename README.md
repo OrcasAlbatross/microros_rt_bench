@@ -1,6 +1,6 @@
 # Real-Time Communication with micro-ROS on Embedded Platforms (`T19-MicroROS`)
 
-End-to-end latency, jitter, packet-loss, and scheduling evaluation of **micro-ROS (ROS 2 Jazzy / Micro-XRCE-DDS)** on an **ESP32-S3-POE-ETH-CA** (ESP-IDF v5.3 + FreeRTOS) communicating with a **Raspberry Pi 5** (Ubuntu Server 24.04 LTS + ROS 2 Jazzy) across **UART1**, **W5500 Ethernet**, and **2.4 GHz Wi-Fi**.
+End-to-end latency, jitter, packet-loss, and scheduling evaluation of **micro-ROS (ROS 2 Jazzy / Micro-XRCE-DDS)** on an **ESP32-S3-POE-ETH** (ESP-IDF v5.3 + FreeRTOS) communicating with a **Raspberry Pi 5** (Ubuntu Server 24.04 LTS + ROS 2 Jazzy) across **UART1**, **W5500 Ethernet**, and **2.4 GHz Wi-Fi**.
 
 ---
 
@@ -29,7 +29,6 @@ microros_rt_bench/
 │   └── plots/                 # Generated figures (fig1..fig6)
 ├── results/                   # Raw 2000-sample CSV datasets
 └── docs/
-    ├── PHASE2_ETHERNET.md     # Phase 2 bring-up runbook
     └── images/                # menuconfig screenshots
 ```
 
@@ -46,7 +45,7 @@ microros_rt_bench/
 
 ### Physical Connections
 
-| Transport | ESP32-S3 (`ESP32-S3-POE-ETH-CA`) | Raspberry Pi 5 / Network | Notes |
+| Transport | ESP32-S3 (`ESP32-S3-POE-ETH`) | Raspberry Pi 5 / Network | Notes |
 | :--- | :--- | :--- | :--- |
 | **Ethernet (W5500)** | Internal SPI (`MOSI=11, MISO=12, SCLK=13, CS=14, INT=10, RST=9`) | Direct RJ45 cable to Pi 5 `eth0` | Isolated `192.168.50.0/24` subnet (`192.168.50.2` $\leftrightarrow$ `192.168.50.1:8888`) |
 | **UART1 (3.3V Direct)** | `GPIO 17 (TX, Pin 34)`<br>`GPIO 18 (RX, Pin 31)`<br>`GND (Pin 33)` | `Pin 10 (GPIO 15 / RXD0)`<br>`Pin 8 (GPIO 14 / TXD0)`<br>`Pin 6 (GND)` | 3.3V logic only; keeps USB-C free for flashing & CSV capture |
