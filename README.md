@@ -101,8 +101,7 @@ microros_rt_bench/
    ```
 
 4. **Configure Networking (`/etc/netplan/50-cloud-init.yaml`):**
-   Set static IP `192.168.50.1/24` on `eth0` and configure `wlan0` with `regulatory-domain: "ES"` (`sudo netplan apply`).
-
+    Set static IP `192.168.50.1/24` on `eth0` and configure `wlan0` with `regulatory-domain: "<YOUR_COUNTRY>"` (e.g., `"ES"`), then run `sudo netplan apply`.
 5. **Free `/dev/ttyAMA0` for UART1 & Benchmark Hygiene:**
    ```bash
    # Stop login prompt & kernel console from occupying /dev/ttyAMA0
@@ -117,7 +116,7 @@ microros_rt_bench/
    ```
    *(For Wi-Fi benchmarks, also disable Pi 5 Wi-Fi power saving after boot: `sudo iw dev wlan0 set power_save off`.)*
 
-6. **(Optional — Experiment 4) Enable `PREEMPT_RT` on SD #2:**
+6. **(Optional - Experiment 4) Enable `PREEMPT_RT` on SD #2:**
    Using a free personal [Ubuntu Pro](https://ubuntu.com/pro/dashboard) token (**always pass `--variant=raspi`**):
    ```bash
    sudo apt install -y ubuntu-pro-client
@@ -184,7 +183,7 @@ Navigate to **`micro-ROS RT Benchmark Config`** to select the transport, Agent I
    ```bash
    idf.py build
    ```
-   *(The first build compiles `libmicroros.a` using `app-colcon.meta`—subsequent edits to `main/` or `menuconfig` take ~3–5 seconds).*
+   *(The first build compiles `libmicroros.a` using `app-colcon.meta`, subsequent edits to `main/` or `menuconfig` take ~3–5 seconds).*
 
 2. **Attach ESP32-S3 USB-C port to WSL2 (Admin PowerShell):**
    ```powershell
@@ -206,11 +205,11 @@ Navigate to **`micro-ROS RT Benchmark Config`** to select the transport, Agent I
 Always exit `micro_ros_agent` with **`Ctrl+C`** (never `Ctrl+Z`) when switching transports or baud rates.
 
 ```bash
-# Terminal 1 — Choose matching Agent transport:
+# Terminal 1 - Choose matching Agent transport:
 ros2 run micro_ros_agent micro_ros_agent udp4 --port 8888               # Ethernet or Wi-Fi
 ros2 run micro_ros_agent micro_ros_agent serial --dev /dev/ttyAMA0 -b 921600  # UART1 (or 115200)
 
-# Terminal 2 — Choose matching QoS:
+# Terminal 2 - Choose matching QoS:
 ros2 run rt_echo rt_echo_node                                           # BEST_EFFORT
 ros2 run rt_echo rt_echo_node --ros-args -p reliable:=true              # RELIABLE
 ```
