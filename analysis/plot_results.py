@@ -399,7 +399,7 @@ def export_summary_table():
     df.to_csv(csv_out, index=False)
 
     with open(md_out, "w", encoding="utf-8") as f:
-        f.write("# Phase 4 & 5 Summary Statistics (ms)\n\n")
+        f.write("#Summary Statistics (ms)\n\n")
         headers = list(df.columns)
         f.write("| " + " | ".join(headers) + " |\n")
         f.write("| " + " | ".join(["---"] * len(headers)) + " |\n")
