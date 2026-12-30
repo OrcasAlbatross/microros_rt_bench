@@ -89,7 +89,6 @@ def fig1_transports():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4.8))
 
-    # Left: Boxplot (log y-axis to show 2.5 ms next to 63 ms cleanly)
     bp = ax1.boxplot([d["ms"] for _, d, _ in loaded],
                      patch_artist=True, showfliers=True,
                      flierprops=dict(marker=".", markersize=3, alpha=0.35))
@@ -105,7 +104,6 @@ def fig1_transports():
     ax1.set_ylabel("Round-Trip Time (ms, log scale)")
     ax1.set_title("Exp 1: RTT Distribution by Transport (50 Hz, 32 B)")
 
-    # Right: ECDF
     for lbl, d, col in loaded:
         plot_ecdf(ax2, d["ms"], lbl.replace("\n", " "), color=col)
     ax2.set_xscale("log")
@@ -261,7 +259,6 @@ def fig4_rate():
 def fig5_exp3_tuning():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 4.8))
 
-    # Left: Exp 3A Wi-Fi Power Save
     w_none = load_csv("exp1_wifi_ps_none.csv")
     w_min = load_csv("exp1_wifi_ps_min.csv")
     if w_none and w_min:
@@ -273,7 +270,6 @@ def fig5_exp3_tuning():
         ax1.set_title("Exp 3A: Wi-Fi Power Save Tail Latency Impact")
         ax1.legend(loc="lower right", fontsize=8)
 
-    # Right: Exp 3B & 3C FreeRTOS + SPI Tuning on Ethernet
     eth_items = [
         ("Core 1\n20MHz", "exp1_eth_20mhz.csv"),
         ("Core 1\n40MHz", "exp3c_eth_40mhz.csv"),
@@ -299,6 +295,76 @@ def fig5_exp3_tuning():
     fig.savefig(os.path.join(PLOTS_DIR, "fig5_exp3_rtos_wifi.png"))
     plt.close(fig)
 
+def fig6_exp4_preempt_rt():
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.0))
+
+    # Left: cyclictest Avg & Max per core under stress-ng
+    cores = np.arange(4)
+    std_avg = [12, 23, 23, 28]
+    std_max = [602, 901, 220, 1016]
+    rt_avg = [10, 14, 14, 15]
+    rt_max = [98, 127, 102, 117]
+
+    w = 0.35
+    b1 = ax1.bar(cores - w/2, std_max, w, label="Standard Linux (Max)", color="#e74c3c", alpha=0.85)
+    b2 = ax1.bar(cores + w/2, rt_max, w, label="PREEMPT_RT (Max)", color="#27ae60", alpha=0.85)
+    ax1.bar(cores - w/2, std_avg, w, label="Standard Linux (Avg)", color="#7f8c8d", alpha=0.8)
+    ax1.bar(cores + w/2, rt_avg, w, label="PREEMPT_RT (Avg)", color="#2ecc71", alpha=0.9)
+
+    for bar in b1:
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width()/2, h + 15, f"{h}", ha="center", va="bottom", fontsize=8)
+    for bar in b2:
+        h = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width()/2, h + 15, f"{h}", ha="center", va="bottom", fontsize=8)
+
+    ax1.set_xticks(cores)
+    ax1.set_xticklabels([f"Core {c}" for c in cores])
+    ax1.set_ylabel("Thread Wakeup Latency (us)")
+    ax1.set_ylim(0, 1150)
+    ax1.set_title("Exp 4A: Pi 5 Kernel Wakeup Latency (cyclictest + stress-ng)")
+    ax1.legend(fontsize=8)
+
+    # Right: micro-ROS 250 Hz Ethernet RTT across host configurations
+    items = [
+        ("Std\nIdle", "exp4_std_idle.csv"),
+        ("Std Stress\n(CFS)", "exp4_std_stress_cfs.csv"),
+        ("Std Stress\n(FIFO 80)", "exp4_std_stress_fifo.csv"),
+        ("RT\nIdle", "exp4_rt_idle.csv"),
+        ("RT Stress\n(CFS)", "exp4_rt_stress_cfs.csv"),
+        ("RT Stress\n(FIFO 80)", "exp4_rt_stress_fifo.csv"),
+    ]
+    loaded = [(lbl, load_csv(fn)) for lbl, fn in items]
+    loaded = [(lbl, d) for lbl, d in loaded if d is not None]
+
+    if loaded:
+        x = np.arange(len(loaded))
+        w = 0.25
+        medians = [np.median(d["ms"]) for _, d in loaded]
+        p95s = [np.percentile(d["ms"], 95) for _, d in loaded]
+        p99s = [np.percentile(d["ms"], 99) for _, d in loaded]
+
+        ax2.bar(x - w, medians, w, label="Median", color="#3498db")
+        ax2.bar(x, p95s, w, label="p95", color="#f39c12")
+        ax2.bar(x + w, p99s, w, label="p99", color="#c0392b")
+
+        for i, (_, d) in enumerate(loaded):
+            top = max(medians[i], p95s[i], p99s[i])
+            loss_lbl = f"{d['loss_pct']:.1f}%\nloss" if d["loss_pct"] > 0 else "0%\nloss"
+            col = "#c0392b" if d["loss_pct"] > 0 else "#27ae60"
+            ax2.text(i, top + 0.25, loss_lbl, ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=col)
+
+        ax2.set_xticks(x)
+        ax2.set_xticklabels([lbl for lbl, _ in loaded], fontsize=8.5)
+        ax2.set_ylabel("Round-Trip Time (ms)")
+        ax2.set_ylim(0, max(p99s) * 1.18)
+        ax2.set_title("Exp 4B: Host Scheduling Impact (Ethernet 250 Hz, 32 B)")
+        ax2.legend(fontsize=8)
+
+    fig.tight_layout()
+    fig.savefig(os.path.join(PLOTS_DIR, "fig6_exp4_preempt_rt.png"))
+    plt.close(fig)
+
 def export_summary_table():
     rows = []
     for path in sorted(glob.glob(os.path.join(RESULTS_DIR, "*.csv"))):
@@ -317,7 +383,7 @@ def export_summary_table():
     df.to_csv(csv_out, index=False)
 
     with open(md_out, "w", encoding="utf-8") as f:
-        f.write("# Phase 4 Summary Statistics (ms)\n\n")
+        f.write("# Phase 4 & 5 Summary Statistics (ms)\n\n")
         headers = list(df.columns)
         f.write("| " + " | ".join(headers) + " |\n")
         f.write("| " + " | ".join(["---"] * len(headers)) + " |\n")
@@ -335,7 +401,9 @@ def main():
     fig3_payload()
     fig4_rate()
     fig5_exp3_tuning()
+    fig6_exp4_preempt_rt()
     print(f"\nAll plots saved in {PLOTS_DIR}/")
 
 if __name__ == "__main__":
     main()
+    

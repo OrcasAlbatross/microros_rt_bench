@@ -1,4 +1,4 @@
-# Phase 4 Summary Statistics (ms)
+# Phase 4 & 5 Summary Statistics (ms)
 
 | Experiment | File | Samples | Loss (%) | Min (ms) | Median (ms) | Mean (ms) | p95 (ms) | p99 (ms) | Max (ms) | IQR (ms) | StdDev (ms) | IPDV Mean (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -36,3 +36,9 @@
 | exp3b_eth_load_highprio | exp3b_eth_load_highprio.csv | 2000/2000 | 0.0 | 2.635 | 2.723 | 3.275 | 4.699 | 4.706 | 5.645 | 1.898 | 0.88 | 0.6 |
 | exp3b_eth_load_lowprio | exp3b_eth_load_lowprio.csv | 2000/2000 | 0.0 | 2.656 | 2.702 | 2.73 | 2.749 | 3.314 | 4.123 | 0.034 | 0.117 | 0.056 |
 | exp3c_eth_40mhz | exp3c_eth_40mhz.csv | 2000/2000 | 0.0 | 2.615 | 2.634 | 2.64 | 2.665 | 2.681 | 3.183 | 0.023 | 0.022 | 0.011 |
+| exp4_rt_idle | exp4_rt_idle.csv | 2000/2000 | 0.0 | 2.558 | 2.648 | 2.657 | 2.709 | 2.765 | 4.463 | 0.044 | 0.083 | 0.044 |
+| exp4_rt_stress_cfs | exp4_rt_stress_cfs.csv | 1715/2000 | 14.25 | 2.654 | 4.954 | 5.473 | 8.776 | 11.357 | 16.197 | 3.164 | 1.998 | 1.358 |
+| exp4_rt_stress_fifo | exp4_rt_stress_fifo.csv | 2000/2000 | 0.0 | 2.594 | 3.454 | 3.656 | 5.129 | 6.957 | 7.725 | 1.11 | 0.912 | 0.504 |
+| exp4_std_idle | exp4_std_idle.csv | 2000/2000 | 0.0 | 2.57 | 2.638 | 2.647 | 2.697 | 2.724 | 5.083 | 0.038 | 0.109 | 0.042 |
+| exp4_std_stress_cfs | exp4_std_stress_cfs.csv | 1661/2000 | 16.95 | 2.603 | 3.152 | 3.429 | 6.042 | 7.89 | 12.254 | 0.501 | 1.167 | 0.56 |
+| exp4_std_stress_fifo | exp4_std_stress_fifo.csv | 2000/2000 | 0.0 | 2.616 | 3.151 | 3.256 | 3.999 | 5.049 | 7.109 | 0.248 | 0.442 | 0.269 |
